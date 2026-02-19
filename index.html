@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Pilot Sprint Pro</title>
+
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta name="description"
+        content="Build, Deploy, and Launch AI Apps in 4 Weeks - Your Complete AI Learning Journey Tracker" />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        .fade-in {
+            animation: fadeIn 0.8s ease forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .slide-up {
+            animation: slideUp 0.6s ease forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        @keyframes slideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .completed {
+            border-color: #10b981 !important;
+            box-shadow: 0 0 15px #10b98140;
+        }
+
+        .progress-bar {
+            height: 10px;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            transition: width 0.5s ease;
+        }
+
+        .day-completed {
+            background: linear-gradient(135deg, #10b981, #059669) !important;
+            transform: scale(1.05);
+        }
+
+        .week-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .quiz-option:hover {
+            transform: translateX(5px);
+        }
+
+        /* Light mode styles */
+        .light-mode {
+            background-color: #f8fafc !important;
+            color: #1e293b !important;
+        }
+
+        .light-mode .bg-slate-800 {
+            background-color: #ffffff !important;
+            border-color: #e2e8f0 !important;
+        }
+
+        .light-mode .bg-slate-700 {
+            background-color: #e2e8f0 !important;
+        }
+
+        .light-mode .bg-slate-900 {
+            background-color: #ffffff !important;
+        }
+
+        .light-mode .text-slate-100 {
+            color: #1e293b !important;
+        }
+
+        .light-mode .text-slate-400 {
+            color: #64748b !important;
+        }
+
+        .light-mode .text-slate-300 {
+            color: #475569 !important;
+        }
+
+        .light-mode .text-slate-500 {
+            color: #64748b !important;
+        }
+
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-slate-900 text-slate-100 font-sans p-4 md:p-6">
+
+    <div class="max-w-4xl mx-auto">
+
+        <header class="text-center mb-8 fade-in">
+            <div class="flex justify-end mb-2">
+                <button id="themeToggle" class="p-2 rounded-lg bg-slate-700 hover:bg-slate-600 transition"
+                    title="Toggle Theme">
+                    <i class="fas fa-moon" id="themeIcon"></i>
+                </button>
+            </div>
+            <h1
+                class="text-4xl md:text-5xl font-extrabold bg-gradient-to-r from-blue-400 via-purple-500 to-pink-500 bg-clip-text text-transparent">
+                🚀 AI Pilot Sprint Pro
+            </h1>
+            <p class="text-slate-400 mt-2 text-lg">Build • Deploy • Launch AI Apps in 4 Weeks</p>
+            <p class="text-slate-500 text-sm mt-1">Your AI Learning Journey Tracker</p>
+
+            <button id="installBtn"
+                class="hidden mt-4 bg-blue-600 px-6 py-2 rounded-lg hover:bg-blue-500 transition flex items-center mx-auto gap-2">
+                <i class="fas fa-download"></i> Install App
+            </button>
+        </header>
+
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 slide-up">
+            <div class="bg-slate-800 p-4 rounded-xl text-center border border-slate-700">
+                <div class="text-2xl font-bold text-blue-400" id="totalDays">0</div>
+                <div class="text-xs text-slate-400">Days Active</div>
+            </div>
+            <div class="bg-slate-800 p-4 rounded-xl text-center border border-slate-700">
+                <div class="text-2xl font-bold text-emerald-400" id="currentStreak">0</div>
+                <div class="text-xs text-slate-400">Day Streak</div>
+            </div>
+            <div class="bg-slate-800 p-4 rounded-xl text-center border border-slate-700">
+                <div class="text-2xl font-bold text-purple-400" id="weeksComplete">0/4</div>
+                <div class="text-xs text-slate-400">Weeks Done</div>
+            </div>
+            <div class="bg-slate-800 p-4 rounded-xl text-center border border-slate-700">
+                <div class="text-2xl font-bold text-amber-400" id="quizScore">0</div>
+                <div class="text-xs text-slate-400">Quiz Score</div>
+            </div>
+        </div>
+
+        <!-- Progress Section -->
+        <div class="mb-10 slide-up" style="animation-delay: 0.1s">
+            <h3 class="text-sm text-slate-400 mb-2">📊 Sprint Progress</h3>
+            <div class="w-full bg-slate-700 rounded-full h-3">
+                <div id="progressBar" class="progress-bar" style="width:0%"></div>
+            </div>
+            <div class="flex justify-between mt-2">
+                <p id="progressText" class="text-xs text-slate-400">0% Complete</p>
+                <p id="progressLabel" class="text-xs text-blue-400">Week 1 - Foundations</p>
+            </div>
+        </div>
+
+        <!-- Calendar Tracker -->
+        <div class="mt-8 slide-up" style="animation-delay: 0.2s">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">📅 30-Day Build Tracker</h3>
+                <button onclick="resetCalendar()" class="text-xs text-slate-500 hover:text-red-400 transition">
+                    <i class="fas fa-redo"></i> Reset
+                </button>
+            </div>
+            <p class="text-sm text-slate-400 mb-4">Click each day you complete a build session. Build consistency!</p>
+
+            <div id="calendar" class="grid grid-cols-7 gap-2 text-center text-xs"></div>
+
+            <div class="mt-4 flex flex-wrap gap-4 text-sm text-slate-400">
+                <div>
+                    <i class="fas fa-fire text-orange-400"></i> Current Streak: <span id="streak"
+                        class="font-bold text-white">0</span> days
+                </div>
+                <div>
+                    <i class="fas fa-chart-line text-blue-400"></i> Completion: <span id="calendarPercent"
+                        class="font-bold text-white">0%</span>
+                </div>
+                <div>
+                    <i class="fas fa-calendar-check text-emerald-400"></i> Days Active: <span id="totalActive"
+                        class="font-bold text-white">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Quiz Generator -->
+        <div class="mt-12 slide-up" style="animation-delay: 0.3s">
+            <h3 class="text-xl font-bold mb-4">🧠 AI Knowledge Challenge</h3>
+
+            <div id="quizBox" class="bg-slate-800 p-6 rounded-xl shadow-lg border border-slate-700">
+                <div class="flex justify-between items-start mb-4">
+                    <p id="question" class="text-lg font-semibold flex-1"></p>
+                    <span id="questionNumber" class="text-xs text-slate-500 bg-slate-700 px-2 py-1 rounded">Q1</span>
+                </div>
+
+                <div id="answers" class="space-y-2"></div>
+
+                <div id="feedback" class="mt-4 text-sm font-medium"></div>
+
+                <div class="flex gap-3 mt-4">
+                    <button onclick="generateQuiz()"
+                        class="bg-blue-600 px-4 py-2 rounded hover:bg-blue-500 transition flex items-center gap-2">
+                        <i class="fas fa-shuffle"></i> Next Question
+                    </button>
+                    <button onclick="resetQuiz()"
+                        class="bg-slate-600 px-4 py-2 rounded hover:bg-slate-500 transition flex items-center gap-2">
+                        <i class="fas fa-redo"></i> Reset Score
+                    </button>
+                </div>
+
+                <p class="mt-4 text-xs text-slate-400">
+                    <i class="fas fa-trophy text-amber-400"></i> Score: <span id="score"
+                        class="font-bold text-white">0</span>
+                    <span class="ml-2">Correct: <span id="correctCount" class="text-emerald-400">0</span></span>
+                    <span class="ml-2">Wrong: <span id="wrongCount" class="text-red-400">0</span></span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Quick Tips Section -->
+        <div class="mt-12 slide-up" style="animation-delay: 0.35s">
+            <h3 class="text-xl font-bold mb-4">💡 Quick Tips</h3>
+            <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+                <div id="tipBox" class="text-sm text-slate-300">
+                    <i class="fas fa-lightbulb text-amber-400 mr-2"></i>
+                    <span id="tipText">Loading tip...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weeks -->
+        <div class="space-y-6 mt-12" id="weeksContainer">
+            <!-- Weeks will be rendered here -->
+        </div>
+
+        <!-- Additional Resources -->
+        <div class="mt-12 slide-up" style="animation-delay: 0.5s">
+            <h3 class="text-xl font-bold mb-4">🔗 Essential AI Resources</h3>
+            <div class="grid md:grid-cols-2 gap-4">
+                <a href="https://huggingface.co" target="_blank"
+                    class="bg-slate-800 p-4 rounded-xl border border-slate-700 hover:border-yellow-500 transition group">
+                    <div class="flex items-center gap-3">
+                        <i class="fas fa-robot text-yellow-400 text-xl group-hover:scale-110 transition"></i>
+                        <div>
+                            <div class="font-bold">Hugging Face</div>
+                            <div class="text-xs text-slate-400">Models, Datasets, Spaces</div>
+                        </div>
+                    </div>
+                </a>
+                <a href="=" target="_blank"
+                    class="bg-slate-800 p-4 rounded-xl border border-slate-700 hover:border-red-500 transition group">
+                    <div class="flex items-center gap-3">
+                        <i class="fab fa-python text-blue-400 text-xl group-hover:scale-110 transition"></i>
+                        <div>
+                            <div class="font-bold">LangChain</div>
+                            <div class="text-xs text-slate-400">LLM App Framework</div>
+                        </div>
+                    </div>
+                </a>
+                <a href="https://gradio.app" target="_blank"
+                    class="bg-slate-800 p-4 rounded-xl border border-slate-700 hover:border-purple-500 transition group">
+                    <div class="flex items-center gap-3">
+                        <i class="fas fa-palette text-purple-400 text-xl group-hover:scale-110 transition"></i>
+                        <div>
+                            <div class="font-bold">Gradio</div>
+                            <div class="text-xs text-slate-400">ML UI Components</div>
+                        </div>
+                    </div>
+                </a>
+                <a href="https://docs.streamlit.io" target="_blank"
+                    class="bg-slate-800 p-4 rounded-xl border border-slate-700 hover:border-red-500 transition group">
+                    <div class="flex items-center gap-3">
+                        <i class="fas fa-stream text-red-400 text-xl group-hover:scale-110 transition"></i>
+                        <div>
+                            <div class="font-bold">Streamlit</div>
+                            <div class="text-xs text-slate-400">Data Apps Framework</div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Motivation Section -->
+        <div class="mt-12 slide-up" style="animation-delay: 0.6s">
+            <div class="bg-gradient-to-r from-blue-900/50 to-purple-900/50 p-6 rounded-xl border border-blue-700/50">
+                <h3 class="text-lg font-bold mb-2 text-center">🎯 Daily Motivation</h3>
+                <p id="motivationText" class="text-center text-slate-300 italic">"Every expert was once a beginner."</p>
+            </div>
+        </div>
+
+        <footer class="mt-12 text-center text-slate-500 text-xs pb-8">
+            <p>AI Pilot Sprint PWA • Offline Ready</p>
+            <p class="mt-1">Keep building, keep learning! 🚀</p>
+        </footer>
+
+    </div>
+
+    <script>
+        // ======================
+        // 📚 WEEKS DATA
+        // ======================
+        const weeks = [
+            {
+                id: "week1",
+                title: "Week 1: Foundations",
+                subtitle: "Learn the Basics",
+                color: "blue",
+                icon: "📚",
+                description: "Master the fundamentals of AI and ML",
+                links: [
+                    { title: "Hugging Face Docs", url: "https://huggingface.co/docs", icon: "book" },
+                    { title: "Hugging Face Course", url: "https://huggingface.co/course", icon: "graduation-cap" },
+                    { title: "Python Basics", url: "https://docs.python.org/3/tutorial/", icon: "python" },
+                    { title: "NumPy Tutorial", url: "https://numpy.org/doc/stable/user/quickstart.html", icon: "calculator" }
+                ]
+            },
+            {
+                id: "week2",
+                title: "Week 2: Build UI",
+                subtitle: "Create Interfaces",
+                color: "purple",
+                icon: "🎨",
+                description: "Build user interfaces for your AI apps",
+                links: [
+                    { title: "Gradio Docs", url: "https://www.gradio.app/docs", icon: "palette" },
+                    { title: "Streamlit Docs", url: "https://docs.streamlit.io", icon: "stream" },
+                    { title: "Tailwind CSS", url: "https://tailwindcss.com/docs", icon: "paint-brush" },
+                    { title: "HTML/CSS Guide", url: "https://www.w3schools.com/html/", icon: "code" }
+                ]
+            },
+            {
+                id: "week3",
+                title: "Week 3: Data & Training",
+                subtitle: "Train Your Models",
+                color: "emerald",
+                icon: "🧠",
+                description: "Work with datasets and fine-tune models",
+                links: [
+                    { title: "Datasets Library", url: "https://huggingface.co/docs/datasets", icon: "database" },
+                    { title: "Tokenizers", url: "https://huggingface.co/docs/tokenizers", icon: "tokens" },
+                    { title: "Transformers", url: "https://huggingface.co/docs/transformers", icon: "brain" },
+                    { title: "PyTorch Docs", url: "https://pytorch.org/docs/", icon: "fire" }
+                ]
+            },
+            {
+                id: "week4",
+                title: "Week 4: Deployment",
+                subtitle: "Go Live!",
+                color: "amber",
+                icon: "🚀",
+                description: "Deploy your AI apps to the world",
+                links: [
+                    { title: "Hugging Face Spaces", url: "https://huggingface.co/spaces", icon: "rocket" },
+                    { title: "Render Deploy", url: "https://render.com", icon: "cloud" },
+                    { title: "Railway", url: "https://railway.app", icon: "train" },
+                    { title: "Vercel", url: "https://vercel.com", icon: "triangle" }
+                ]
+            }
+        ];
+
+        // ======================
+        // 🧠 QUIZ BANK
+        // ======================
+        const quizBank = [
+            {
+                question: "What does a tokenizer do?",
+                answers: ["Trains a model", "Splits text into tokens", "Deploys apps", "Stores datasets"],
+                correct: 1
+            },
+            {
+                question: "Which library is used for Hugging Face models?",
+                answers: ["NumPy", "Transformers", "Pandas", "Matplotlib"],
+                correct: 1
+            },
+            {
+                question: "What is inference?",
+                answers: ["Training a model", "Running model on new data", "Saving weights", "Tokenizing data"],
+                correct: 1
+            },
+            {
+                question: "Where can you deploy AI apps for free?",
+                answers: ["HF Spaces", "Photoshop", "Excel", "Notepad"],
+                correct: 0
+            },
+            {
+                question: "What does pipeline() simplify?",
+                answers: ["Model loading & inference", "Data cleaning", "Docker setup", "Cloud storage"],
+                correct: 0
+            },
+            {
+                question: "What is transfer learning?",
+                answers: ["Moving files between computers", "Using pre-trained models for new tasks", "Training from scratch", "Deleting model weights"],
+                correct: 1
+            },
+            {
+                question: "Which file format is commonly used for model weights?",
+                answers: [".txt", ".pdf", ".pth or .bin", ".doc"],
+                correct: 2
+            },
+            {
+                question: "What is a transformer model?",
+                answers: ["A power adapter", "Neural network architecture", "A database system", "A programming language"],
+                correct: 1
+            },
+            {
+                question: "What does API stand for?",
+                answers: ["Advanced Program Integration", "Application Programming Interface", "Automated Protocol Internet", "Application Process Input"],
+                correct: 1
+            },
+            {
+                question: "Which metric is commonly used for classification?",
+                answers: ["Accuracy", "Temperature", "Latency", "Bandwidth"],
+                correct: 0
+            },
+            {
+                question: "What is fine-tuning?",
+                answers: ["Adjusting model weights on new data", "Removing model layers", "Increasing model size", "Deleting training data"],
+                correct: 0
+            },
+            {
+                question: "What is a prompt in LLM context?",
+                answers: ["A debugging tool", "Input text to the model", "Model output format", "A testing framework"],
+                correct: 1
+            },
+            {
+                question: "What is zero-shot learning?",
+                answers: ["Training without data", "Making predictions without task-specific training", "Deleting all weights", "Running without GPU"],
+                correct: 1
+            },
+            {
+                question: "Which is NOT a Hugging Face product?",
+                answers: ["Transformers", "Datasets", "Spaces", "Photoshop"],
+                correct: 3
+            },
+            {
+                question: "What is GPU acceleration?",
+                answers: ["Faster processing with graphics card", "Slower processing", "Internet speed boost", "Storage optimization"],
+                correct: 0
+            }
+        ];
+
+        // Tips array
+        const tips = [
+            "Start with small, achievable goals each day!",
+            "Consistency beats intensity - build every day!",
+            "Read the documentation - it's your best friend!",
+            "Join the Hugging Face community for support!",
+            "Build projects that interest you - it'll keep you motivated!",
+            "Don't fear errors - they're your best teachers!",
+            "Break complex topics into smaller chunks!",
+            "Teach what you learn - it reinforces understanding!",
+            "Use version control (Git) from day one!",
+            "Take breaks - rest is essential for learning!",
+            "Focus on understanding concepts, not just copying code!",
+            "Celebrate small wins - they add up!"
+        ];
+
+        // Motivational quotes
+        const motivations = [
+            "Every expert was once a beginner.",
+            "The only way to do great work is to love what you do.",
+            "AI is the new electricity - be part of the revolution!",
+            "Code is like humor. When you have to explain it, it's bad.",
+            "First, solve the problem. Then, write the code.",
+            "The best error message is the one that never shows up.",
+            "Simplicity is the soul of efficiency.",
+            "Build something today that you can be proud of tomorrow.",
+            "Learning AI is a journey, not a destination.",
+            "Your only limit is your imagination!"
+        ];
+
+        // ======================
+        // 🏗️ RENDER WEEKS
+        // ======================
+        function renderWeeks() {
+            const container = document.getElementById("weeksContainer");
+            container.innerHTML = weeks.map((week, i) => `
+                <div id="${week.id}" class="week-card bg-slate-800 rounded-xl p-6 border-l-4 border-${week.color}-500 shadow-lg slide-up" style="animation-delay: ${0.4 + i * 0.1}s">
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <h2 class="text-lg font-bold flex items-center gap-2">
+                                <span class="text-2xl">${week.icon}</span>
+                                ${week.title}
+                            </h2>
+                            <p class="text-xs text-${week.color}-400">${week.subtitle}</p>
+                            <p class="text-sm text-slate-400 mt-1">${week.description}</p>
+                        </div>
+                        <input type="checkbox" onchange="toggleWeek('${week.id}')" class="w-6 h-6 cursor-pointer accent-${week.color}-500">
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-2 mt-4">
+                        ${week.links.map(link => `
+                            <a href="${link.url}" target="_blank" class="flex items-center gap-2 text-sm text-slate-300 hover:text-${week.color}-400 transition p-2 rounded hover:bg-slate-700/50">
+                                <i class="fas fa-external-link-alt text-xs"></i>
+                                ${link.title}
+                            </a>
+                        `).join("")}
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        // ======================
+        // 📅 CALENDAR TRACKER
+        // ======================
+        const calendarEl = document.getElementById("calendar");
+        const streakEl = document.getElementById("streak");
+        const percentEl = document.getElementById("calendarPercent");
+        const totalActiveEl = document.getElementById("totalActive");
+
+        const DAYS = 30;
+
+        function buildCalendar() {
+            calendarEl.innerHTML = "";
+            for (let i = 1; i <= DAYS; i++) {
+                const day = document.createElement("div");
+                day.className = "p-2 bg-slate-700 rounded cursor-pointer hover:bg-blue-600 transition flex items-center justify-center font-semibold";
+                day.innerText = i;
+                day.onclick = () => toggleDay(i, day);
+
+                if (localStorage.getItem("day" + i) === "true") {
+                    day.classList.add("day-completed");
+                }
+
+                calendarEl.appendChild(day);
+            }
+            updateCalendarStats();
+        }
+
+        function toggleDay(dayNum, element) {
+            const key = "day" + dayNum;
+            const active = localStorage.getItem(key) === "true";
+            localStorage.setItem(key, !active);
+            element.classList.toggle("day-completed");
+            updateCalendarStats();
+            updateOverallStats();
+        }
+
+        function updateCalendarStats() {
+            let completed = 0;
+            let currentStreak = 0;
+            let maxStreak = 0;
+            let tempStreak = 0;
+
+            for (let i = 1; i <= DAYS; i++) {
+                if (localStorage.getItem("day" + i) === "true") {
+                    completed++;
+                    tempStreak++;
+                    if (tempStreak > maxStreak) maxStreak = tempStreak;
+                } else {
+                    tempStreak = 0;
+                }
+            }
+
+            // Calculate current streak (from most recent completed day going backwards)
+            let foundFirst = false;
+            for (let i = DAYS; i >= 1; i--) {
+                if (localStorage.getItem("day" + i) === "true") {
+                    foundFirst = true;
+                    currentStreak++;
+                } else if (foundFirst) {
+                    break;
+                }
+            }
+
+            let percent = Math.round((completed / DAYS) * 100);
+            streakEl.innerText = currentStreak;
+            percentEl.innerText = percent + "%";
+            totalActiveEl.innerText = completed;
+        }
+
+        function resetCalendar() {
+            if (confirm("Are you sure you want to reset your calendar progress?")) {
+                for (let i = 1; i <= DAYS; i++) {
+                    localStorage.removeItem("day" + i);
+                }
+                buildCalendar();
+                updateOverallStats();
+            }
+        }
+
+        // ======================
+        // 🧠 QUIZ SYSTEM
+        // ======================
+        const questionEl = document.getElementById("question");
+        const answersEl = document.getElementById("answers");
+        const feedbackEl = document.getElementById("feedback");
+        const scoreEl = document.getElementById("score");
+        const correctCountEl = document.getElementById("correctCount");
+        const wrongCountEl = document.getElementById("wrongCount");
+        const questionNumberEl = document.getElementById("questionNumber");
+
+        let score = 0;
+        let correct = 0;
+        let wrong = 0;
+        let questionCount = 0;
+
+        function generateQuiz() {
+            feedbackEl.innerText = "";
+            answersEl.innerHTML = "";
+            questionCount++;
+
+            const q = quizBank[Math.floor(Math.random() * quizBank.length)];
+            questionEl.innerText = q.question;
+            questionNumberEl.innerText = "Q" + questionCount;
+
+            q.answers.forEach((ans, index) => {
+                const btn = document.createElement("button");
+                btn.className = "quiz-option block w-full text-left p-3 bg-slate-700 rounded hover:bg-blue-600 transition flex items-center gap-3";
+                btn.innerHTML = `<span class="w-6 h-6 rounded-full bg-slate-600 flex items-center justify-center text-xs">${String.fromCharCode(65 + index)}</span> ${ans}`;
+                btn.onclick = () => checkAnswer(index, q.correct, btn);
+                answersEl.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selected, correctIndex, button) {
+            const buttons = answersEl.querySelectorAll("button");
+            buttons.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === correctIndex) {
+                    btn.classList.add("bg-emerald-600");
+                } else if (i === selected && selected !== correctIndex) {
+                    btn.classList.add("bg-red-600");
+                }
+            });
+
+            if (selected === correctIndex) {
+                feedbackEl.innerHTML = "✅ <span class='text-emerald-400'>Correct! Well done!</span>";
+                feedbackEl.className = "mt-4 text-emerald-400";
+                score++;
+                correct++;
+            } else {
+                feedbackEl.innerHTML = "❌ <span class='text-red-400'>Wrong! The answer was: " + quizBank.find(q => q.question === questionEl.innerText).answers[correctIndex] + "</span>";
+                feedbackEl.className = "mt-4 text-red-400";
+                wrong++;
+            }
+            scoreEl.innerText = score;
+            correctCountEl.innerText = correct;
+            wrongCountEl.innerText = wrong;
+            localStorage.setItem("quizScore", score);
+            localStorage.setItem("quizCorrect", correct);
+            localStorage.setItem("quizWrong", wrong);
+        }
+
+        function resetQuiz() {
+            if (confirm("Reset your quiz score?")) {
+                score = 0;
+                correct = 0;
+                wrong = 0;
+                questionCount = 0;
+                scoreEl.innerText = 0;
+                correctCountEl.innerText = 0;
+                wrongCountEl.innerText = 0;
+                localStorage.setItem("quizScore", 0);
+                localStorage.setItem("quizCorrect", 0);
+                localStorage.setItem("quizWrong", 0);
+                generateQuiz();
+            }
+        }
+
+        // ======================
+        // 📊 PROGRESS TRACKING
+        // ======================
+        function updateProgress() {
+            let total = weeks.length;
+            let completed = weeks.filter(w => localStorage.getItem(w.id) === "true").length;
+            let percent = Math.round((completed / total) * 100);
+            document.getElementById("progressBar").style.width = percent + "%";
+            document.getElementById("progressText").innerText = percent + "% Complete";
+            document.getElementById("weeksComplete").innerText = completed + "/" + total;
+
+            const labels = ["Start your journey!", "Week 1 - Foundations", "Week 2 - Build UI", "Week 3 - Data & Training", "Week 4 - Deployment"];
+            document.getElementById("progressLabel").innerText = labels[completed] || "Completed!";
+        }
+
+        function toggleWeek(id) {
+            let el = document.getElementById(id);
+            let checked = event.target.checked;
+            el.classList.toggle("completed");
+            localStorage.setItem(id, checked);
+            updateProgress();
+            updateOverallStats();
+        }
+
+        function updateOverallStats() {
+            const daysActive = [...Array(30)].reduce((sum, _, i) =>
+                sum + (localStorage.getItem("day" + (i + 1)) === "true" ? 1 : 0), 0);
+            document.getElementById("totalDays").innerText = daysActive;
+            document.getElementById("currentStreak").innerText = document.getElementById("streak").innerText;
+            document.getElementById("quizScore").innerText = localStorage.getItem("quizScore") || 0;
+        }
+
+        // ======================
+        // 🌓 THEME TOGGLE
+        // ======================
+        function initTheme() {
+            const savedTheme = localStorage.getItem("theme");
+            if (savedTheme === "light") {
+                document.body.classList.add("light-mode");
+                document.getElementById("themeIcon").classList.remove("fa-moon");
+                document.getElementById("themeIcon").classList.add("fa-sun");
+            }
+        }
+
+        document.getElementById("themeToggle").addEventListener("click", () => {
+            document.body.classList.toggle("light-mode");
+            const isLight = document.body.classList.contains("light-mode");
+            const icon = document.getElementById("themeIcon");
+            if (isLight) {
+                icon.classList.remove("fa-moon");
+                icon.classList.add("fa-sun");
+                localStorage.setItem("theme", "light");
+            } else {
+                icon.classList.remove("fa-sun");
+                icon.classList.add("fa-moon");
+                localStorage.setItem("theme", "dark");
+            }
+        });
+
+        // ======================
+        // 💡 TIPS & MOTIVATION
+        // ======================
+        function showRandomTip() {
+            const tip = tips[Math.floor(Math.random() * tips.length)];
+            document.getElementById("tipText").innerText = tip;
+        }
+
+        function showRandomMotivation() {
+            const motivation = motivations[Math.floor(Math.random() * motivations.length)];
+            document.getElementById("motivationText").innerText = `"${motivation}"`;
+        }
+
+        // ======================
+        // 📱 PWA INSTALL
+        // ======================
+        let deferredPrompt;
+        const installBtn = document.getElementById("installBtn");
+
+        window.addEventListener("beforeinstallprompt", (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBtn.classList.remove("hidden");
+        });
+
+        installBtn.addEventListener("click", () => {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then((choiceResult) => {
+                if (choiceResult.outcome === "accepted") {
+                    console.log("User accepted the A2HS prompt");
+                }
+                deferredPrompt = null;
+            });
+        });
+
+        // ======================
+        // 🚀 SERVICE WORKER
+        // ======================
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("service-worker.js")
+                .then(reg => console.log("Service Worker registered"))
+                .catch(err => console.log("Service Worker registration failed:", err));
+        }
+
+        // ======================
+        // 🏁 INITIALIZE
+        // ======================
+        window.onload = () => {
+            renderWeeks();
+            buildCalendar();
+            generateQuiz();
+            updateProgress();
+            initTheme();
+            showRandomTip();
+            showRandomMotivation();
+
+            // Load saved quiz stats
+            const savedScore = localStorage.getItem("quizScore");
+            const savedCorrect = localStorage.getItem("quizCorrect");
+            const savedWrong = localStorage.getItem("quizWrong");
+            if (savedScore) {
+                score = parseInt(savedScore);
+                correct = parseInt(savedCorrect || 0);
+                wrong = parseInt(savedWrong || 0);
+                scoreEl.innerText = score;
+                correctCountEl.innerText = correct;
+                wrongCountEl.innerText = wrong;
+            }
+
+            // Load saved week states
+            weeks.forEach(w => {
+                if (localStorage.getItem(w.id) === "true") {
+                    const el = document.getElementById(w.id);
+                    if (el) {
+                        el.classList.add("completed");
+                        const checkbox = el.querySelector("input[type='checkbox']");
+                        if (checkbox) checkbox.checked = true;
+                    }
+                }
+            });
+
+            updateOverallStats();
+        };
+
+        // Update motivation every 30 seconds
+        setInterval(showRandomMotivation, 30000);
+    </script>
+
+</body>
+
+</html>

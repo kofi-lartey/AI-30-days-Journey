@@ -1,0 +1,32 @@
+{
+  "name": "AI Pilot Sprint Pro",
+  "short_name": "AI Sprint",
+  "description": "Build, Deploy, and Launch AI Apps in 4 Weeks - Your Complete AI Learning Journey Tracker",
+  "start_url": "index.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "categories": [
+    "education",
+    "productivity",
+    "utilities"
+  ],
+  "lang": "en-US",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2103/2103633.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2103/2103633.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [],
+  "prefer_related_applications": false
+}
